@@ -1,6 +1,14 @@
-# Quickbar 1.0.3 — Minecraft 1.21.1 / NeoForge
+# Quickbar 1.0.4 — Minecraft 1.21.1 / NeoForge
 
 Quickbar is an original, client-side, non-pausing calculator and item recipe launcher inspired by the convenience of in-game quick search. The world remains visible, the mouse is released, and normal movement/interaction controls are unavailable while the overlay has focus.
+
+## What changed in 1.0.4
+
+* Added the Workbench icon to the mod JAR and registered it in NeoForge metadata as the mod logo.
+* No code or gameplay changes from 1.0.3. All compiled classes are identical to the previous release.
+* The matching Workbench banner is a separate publication asset for the Modrinth description.
+
+Packaging verification: the root logo PNG is present and referenced by the mod metadata. The archive was checked for integrity and all unchanged entries were compared against 1.0.3. The logo has not been tested in a running Minecraft client.
 
 ## What changed in 1.0.3
 
@@ -60,7 +68,7 @@ java -version
 javac -version
 .\gradlew.bat clean build
 ```
-The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.3.jar`.
+The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.4.jar`.
 On Linux/macOS use `./gradlew clean build`.
 
 The build targets NeoForge 21.1.268 and uses optional compile-only EMI 1.1.24+1.21.1 and JEI 19.76.1.484 API artifacts. Dependencies are not bundled into the Quickbar JAR. To build/test against a specific 21.1.x loader, adjust the NeoForge version in build.gradle.

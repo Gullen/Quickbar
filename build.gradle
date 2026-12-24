@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 group = 'uk.co.gullen'
-version = '1.0.3'
+version = '1.0.4'
 base { archivesName = 'quickbar-neoforge-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
