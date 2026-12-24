@@ -13,7 +13,13 @@ final class EmiBridge {
         try {
             if (uses) EmiApi.displayUses(ingredient);
             else EmiApi.displayRecipes(ingredient);
-            return mc.screen != previous && EmiApi.getHandledScreen() != null;
+            var parent = EmiApi.getHandledScreen();
+            if (mc.screen != null && mc.screen != previous && parent != null && mc.screen != parent) {
+                RecipeReturn.arm(previous, parent, mc.screen);
+                return true;
+            }
+            if (mc.screen != previous) mc.setScreen(previous);
+            return false;
         } catch (RuntimeException | LinkageError ex) {
             if (mc.screen != previous) mc.setScreen(previous);
             throw ex;

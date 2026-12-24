@@ -56,6 +56,7 @@ final class QuickbarScreen extends Screen {
     @Override
     protected void init() {
         String previous = input == null ? "" : input.getValue();
+        int previousSelected = selected, previousFirst = first, previousHistoryOffset = historyOffset;
         panelWidth = QuickbarLayout.panelWidth(width);
         left = (width - panelWidth) / 2;
         barY = Math.min((int)(height * 0.72), height - 72);
@@ -75,6 +76,17 @@ final class QuickbarScreen extends Screen {
         setInitialFocus(input);
         input.setValue(previous);
         changed(previous);
+        // Reopening the same screen after a recipe lookup retains the search
+        // position as well as the original query; also behaves well on resize.
+        if (!matches.isEmpty()) {
+            selected = Math.clamp(previousSelected, 0, matches.size() - 1);
+            first = Math.clamp(previousFirst, 0, Math.max(0, matches.size() - visibleItems));
+            if (selected < first) first = selected;
+            if (selected >= first + visibleItems) first = selected - visibleItems + 1;
+        } else if (previous.isBlank()) {
+            HistoryWindow w = historyWindow();
+            if (w != null) historyOffset = QuickbarLayout.clampOffset(previousHistoryOffset, w.total(), w.capacity());
+        }
     }
 
     @Override

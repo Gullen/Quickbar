@@ -1,6 +1,13 @@
-# Quickbar 1.0.2 — Minecraft 1.21.1 / NeoForge
+# Quickbar 1.0.3 — Minecraft 1.21.1 / NeoForge
 
 Quickbar is an original, client-side, non-pausing calculator and item recipe launcher inspired by the convenience of in-game quick search. The world remains visible, the mouse is released, and normal movement/interaction controls are unavailable while the overlay has focus.
+
+## What changed in 1.0.3
+
+* When Escape closes a recipe or uses viewer opened by Quickbar, it returns to the original Quickbar screen instead of the temporary inventory.
+* Search text, matching item selection and scroll position are retained on return. Press Escape again to return to gameplay.
+* The redirect only applies to the exact inventory screen created for that Quickbar lookup. Recipe screens opened normally from an inventory, non-Escape recipe transfers, and unrelated screens retain their original behaviour.
+* The viewer's own close and history logic still runs; the NeoForge screen-opening event substitutes the destination. Both EMI and JEI bridges register their actual parent screen.
 
 ## What changed in 1.0.2
 
@@ -25,7 +32,7 @@ EMI and JEI are optional. EMI gets priority if both are installed. Without eithe
 * Press **N** in the world. Rebind it under Options → Controls → Key Binds → Quickbar → Open Quickbar if it conflicts.
 * Type a calculation to see its live result. **Enter** saves it and closes; click **Save** (or Shift+Enter) to save and stay open. Click **Copy** to copy the answer.
 * While the search bar is empty, switch between Calculations and Recipes. The three latest entries are shown in chronological order; scroll to browse older ones. Click a calculation to recall it. Up/Down also recall calculations from the Calculations tab. Click Clear and then Sure? to clear just the active history. Type `ans` to refer to the last saved result.
-* Type an item name or registry ID, e.g. `andesite alloy`, `create:large_cogwheel` or `ae2:controller`. Click its result to open recipes, or click **Uses** to see recipes consuming that item. Successfully opened items are saved in Recipes history. Scroll or use arrow keys for more results; Enter opens recipes, Shift+Enter opens uses.
+* Type an item name or registry ID, e.g. `andesite alloy`, `create:large_cogwheel` or `ae2:controller`. Click its result to open recipes, or click **Uses** to see recipes consuming that item. Successfully opened items are saved in Recipes history. Escape from the viewer returns to Quickbar; another Escape returns to gameplay. Scroll or use arrow keys for more results; Enter opens recipes, Shift+Enter opens uses.
 * Press Escape or click × to close. Minecraft does not pause; your surroundings can remain active.
 * Prefix an ambiguous item query with `?`, e.g. `?2x item`; prefix math with `=` if needed. Search covers registered item variants/default stacks, not every NBT/component variant, fluid or block without an item form.
 
@@ -53,7 +60,7 @@ java -version
 javac -version
 .\gradlew.bat clean build
 ```
-The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.2.jar`.
+The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.3.jar`.
 On Linux/macOS use `./gradlew clean build`.
 
 The build targets NeoForge 21.1.268 and uses optional compile-only EMI 1.1.24+1.21.1 and JEI 19.76.1.484 API artifacts. Dependencies are not bundled into the Quickbar JAR. To build/test against a specific 21.1.x loader, adjust the NeoForge version in build.gradle.
@@ -68,7 +75,18 @@ The build targets NeoForge 21.1.268 and uses optional compile-only EMI 1.1.24+1.
 
 Numeric AE2-style queries such as `64k storage cell` and `256k` are treated as item searches automatically.
 
-## Build verification (release 1.0.2)
+## Build verification (release 1.0.3)
+* Updated key binding/event registration, screen, EMI/JEI bridges and return routing compiled against the Minecraft 1.21.1 / NeoForge 21.1.268 development JAR and the explicit EMI/JEI API artifacts using Java 21; unchanged classes were carried forward from 1.0.2.
+* 35 calculator checks, 35 layout checks, 44 history storage checks and 38 routing checks passed. Routing tests include exact identity, one-shot return, related recipe pages, ordinary inventory recipes, non-Escape transfers, temporary JEI refreshes and stale-state cleanup.
+* The routing was not tested inside a running Minecraft client in this environment.
+
+### Additional in-game checks for 1.0.3
+1. Search for an item, scroll the results, open its recipe, then press Esc. Verify Quickbar returns with the same query and selection; Esc again should close Quickbar.
+2. Repeat from recipe history and the Uses button. Navigate to another recipe within the viewer before pressing Esc.
+3. Open the inventory normally, view a recipe using EMI/JEI, then Esc; it should still return to the inventory.
+4. Repeat with JEI only and EMI only, including any recipe transfer or resize action, and verify that no ordinary inventory navigation is redirected.
+
+## Previous build verification (release 1.0.2)
 * Revised screen, layout and history classes compiled against the Minecraft 1.21.1 / NeoForge 21.1.268 development JAR using Java 21; unchanged calculator, search, key binding and recipe integration classes were carried forward from the previous release.
 * 35 calculator checks, 35 layout checks and 44 history storage checks passed, including legacy JSON, persistent clearing, bounds, deduplication, independent stores, and failure handling.
 * The new history tabs and recipe tracking have not yet been smoke-tested in a running Minecraft client.

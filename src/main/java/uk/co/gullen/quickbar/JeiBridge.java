@@ -37,7 +37,10 @@ public final class JeiBridge implements IModPlugin {
         try {
             var inventory = mc.screen;
             r.getRecipesGui().show(focus);
-            if (mc.screen != inventory) return true;
+            if (mc.screen != null && mc.screen != inventory && mc.screen != previous) {
+                RecipeReturn.arm(previous, inventory, mc.screen);
+                return true;
+            }
             mc.setScreen(previous);
             return false;
         } catch (RuntimeException | LinkageError ex) {
