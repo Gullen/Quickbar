@@ -11,9 +11,9 @@ import java.util.List;
 
 /** A non-pausing, world-visible search screen; no full-screen dimmer or blur. */
 final class QuickbarScreen extends Screen {
-    private static final int BACK = 0xEE17202A;
-    private static final int EDGE = 0xFF3B4C5C;
-    private static final int SELECT = 0xFF314D4B;
+    private static final int BACK = 0xC817202A;
+    private static final int EDGE = 0xE63B4C5C;
+    private static final int SELECT = 0x80314D4B;
     private static final int ACCENT = 0xFF81DFBD;
     private static final int TEXT = 0xFFF0F3F5;
     private static final int MUTED = 0xFFAAB9C4;
@@ -39,7 +39,7 @@ final class QuickbarScreen extends Screen {
     @Override
     protected void init() {
         String previous = input == null ? "" : input.getValue();
-        panelWidth = Math.min(360, Math.max(60, width - 24));
+        panelWidth = QuickbarLayout.panelWidth(width);
         left = (width - panelWidth) / 2;
         barY = Math.min((int)(height * 0.72), height - 72);
         barY = Math.max(30, barY);
@@ -130,7 +130,7 @@ final class QuickbarScreen extends Screen {
             g.drawString(font, "Recent calculations", left + 10, top + 4, MUTED, false);
             for (int i = 0; i < count; i++) {
                 int y = top + 14 + i * HISTORY_HEIGHT;
-                History.Entry entry = history.get(i);
+                History.Entry entry = history.get(QuickbarLayout.historyIndex(count, i));
                 if (mouseX >= left && mouseX < right && mouseY >= y && mouseY < y + HISTORY_HEIGHT) {
                     g.fill(left + 1, y - 1, right - 1, y + HISTORY_HEIGHT - 1, SELECT);
                 }
@@ -153,7 +153,7 @@ final class QuickbarScreen extends Screen {
         else if (math) hint = "Enter to save  ·  Esc to close";
         else if (!matches.isEmpty()) hint = "Click an item for recipes  ·  " + matches.size() + (matches.size() == 50 ? "+" : "") + " matches";
         else if (!input.getValue().isBlank()) { hint = "No matching items"; color = ERROR; }
-        else hint = "Type a calculation or item name  ·  Esc to close";
+        else hint = "Calculate or find an item  ·  Esc to close";
         String fitted = fit(hint, panelWidth - 12);
         int hintWidth = font.width(fitted);
         int hintX = left + (panelWidth - hintWidth) / 2;
@@ -162,13 +162,18 @@ final class QuickbarScreen extends Screen {
     }
 
     private void box(GuiGraphics g, int x1, int y1, int x2, int y2) {
-        g.fill(x1, y1, x2, y2, EDGE);
+        // Draw only the border around the interior, never an opaque backing
+        // beneath it. This allows the world to show through the panel.
+        g.fill(x1, y1, x2, y1 + 1, EDGE);
+        g.fill(x1, y2 - 1, x2, y2, EDGE);
+        g.fill(x1, y1 + 1, x1 + 1, y2 - 1, EDGE);
+        g.fill(x2 - 1, y1 + 1, x2, y2 - 1, EDGE);
         g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, BACK);
     }
 
     private void action(GuiGraphics g, int x1, int y1, int x2, int y2, String label, int mouseX, int mouseY) {
         boolean hover = mouseX >= x1 && mouseX < x2 && mouseY >= y1 && mouseY < y2;
-        g.fill(x1, y1, x2, y2, hover ? 0xFF44706A : 0xFF2D4146);
+        g.fill(x1, y1, x2, y2, hover ? 0xD044706A : 0xB82D4146);
         g.drawString(font, label, x1 + (x2 - x1 - font.width(label)) / 2,
                 y1 + (y2 - y1 - font.lineHeight) / 2, hover ? TEXT : ACCENT, false);
     }
@@ -269,9 +274,9 @@ final class QuickbarScreen extends Screen {
             } else if (input.getValue().isBlank() && !history.isEmpty() && button == 0) {
                 int count = Math.min(visibleHistory, history.size());
                 int start = barY - count * HISTORY_HEIGHT - 2;
-                int i = (int)((mouseY - start) / HISTORY_HEIGHT);
-                if (mouseY >= start && i >= 0 && i < count) {
-                    input.setValue(history.get(i).expression());
+                int index = QuickbarLayout.historyIndexAt(mouseY - start, count, HISTORY_HEIGHT);
+                if (index >= 0) {
+                    input.setValue(history.get(index).expression());
                     input.moveCursorToEnd(false);
                     return true;
                 }

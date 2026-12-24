@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 group = 'uk.co.gullen'
-version = '1.0.0'
+version = '1.0.1'
 base { archivesName = 'quickbar-neoforge-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
@@ -28,7 +28,12 @@ tasks.register('calculatorTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'uk.co.gullen.quickbar.CalculatorTest'
 }
-check.dependsOn calculatorTest
+tasks.register('layoutTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'uk.co.gullen.quickbar.QuickbarLayoutTest'
+}
+check.dependsOn calculatorTest, layoutTest
 // The dependency-free calculator checks use the JavaExec task above, not JUnit.
 tasks.named('test') { enabled = false }
 tasks.named('jar') { from('LICENSE') }
