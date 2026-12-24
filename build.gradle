@@ -3,10 +3,11 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.151'
 }
 group = 'uk.co.gullen'
-version = '1.0.1'
+version = '1.0.2'
 base { archivesName = 'quickbar-neoforge-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
+    mavenCentral { content { includeGroup 'com.google.code.gson' } }
     maven { url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'dev.emi' } }
     maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
 }
@@ -22,6 +23,7 @@ neoForge {
 dependencies {
     compileOnly 'dev.emi:emi-neoforge:1.1.24+1.21.1:api'
     compileOnly 'mezz.jei:jei-1.21.1-common-api:19.76.1.484'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
 }
 tasks.register('calculatorTest', JavaExec) {
     dependsOn testClasses
@@ -33,7 +35,12 @@ tasks.register('layoutTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'uk.co.gullen.quickbar.QuickbarLayoutTest'
 }
-check.dependsOn calculatorTest, layoutTest
+tasks.register('historyTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'uk.co.gullen.quickbar.HistoryStoreTest'
+}
+check.dependsOn calculatorTest, layoutTest, historyTest
 // The dependency-free calculator checks use the JavaExec task above, not JUnit.
 tasks.named('test') { enabled = false }
 tasks.named('jar') { from('LICENSE') }

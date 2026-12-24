@@ -1,6 +1,15 @@
-# Quickbar 1.0.1 — Minecraft 1.21.1 / NeoForge
+# Quickbar 1.0.2 — Minecraft 1.21.1 / NeoForge
 
 Quickbar is an original, client-side, non-pausing calculator and item recipe launcher inspired by the convenience of in-game quick search. The world remains visible, the mouse is released, and normal movement/interaction controls are unavailable while the overlay has focus.
+
+## What changed in 1.0.2
+
+* The blank search bar shows one compact history panel with Calculations and Recipes tabs. At most three entries appear at a time, oldest-to-newest in the visible window.
+* Scroll up for older entries or down for newer entries. Each history is capped at 50, and successful recipe/uses lookups move that unique item to the newest position.
+* Click a recipe-history item to reopen its recipe or click Uses to reopen its uses. Items from removed mods remain identifiable but cannot be opened until the mod is installed again.
+* Click Clear, then Sure?, to clear only the selected tab. Calculation clear resets `ans`; recipe clear does not affect calculations.
+* Both histories persist locally per instance. Existing `config/quickbar-history.json` is unchanged in format; recipe history uses `config/quickbar-recipe-history.json`.
+* Quickbar starts on Calculations after launching Minecraft. In the same session it remembers your active history tab, switching to Recipes after a successful lookup and Calculations after saving a calculation.
 
 ## What changed in 1.0.1
 
@@ -15,8 +24,8 @@ EMI and JEI are optional. EMI gets priority if both are installed. Without eithe
 ## Use
 * Press **N** in the world. Rebind it under Options → Controls → Key Binds → Quickbar → Open Quickbar if it conflicts.
 * Type a calculation to see its live result. **Enter** saves it and closes; click **Save** (or Shift+Enter) to save and stay open. Click **Copy** to copy the answer.
-* The most recent three calculations appear on opening, oldest at the top and newest closest to the input; click one to recall it. Up/Down browse up to 50 recent entries. History is shared across worlds within the instance, stored locally in `config/quickbar-history.json`. Type `ans` to refer to the last saved result.
-* Type an item name or registry ID, e.g. `andesite alloy`, `create:large_cogwheel` or `ae2:controller`. Click its result to open recipes, or click **Uses** to see recipes consuming that item. Scroll or use arrow keys for more results; Enter opens recipes, Shift+Enter opens uses.
+* While the search bar is empty, switch between Calculations and Recipes. The three latest entries are shown in chronological order; scroll to browse older ones. Click a calculation to recall it. Up/Down also recall calculations from the Calculations tab. Click Clear and then Sure? to clear just the active history. Type `ans` to refer to the last saved result.
+* Type an item name or registry ID, e.g. `andesite alloy`, `create:large_cogwheel` or `ae2:controller`. Click its result to open recipes, or click **Uses** to see recipes consuming that item. Successfully opened items are saved in Recipes history. Scroll or use arrow keys for more results; Enter opens recipes, Shift+Enter opens uses.
 * Press Escape or click × to close. Minecraft does not pause; your surroundings can remain active.
 * Prefix an ambiguous item query with `?`, e.g. `?2x item`; prefix math with `=` if needed. Search covers registered item variants/default stacks, not every NBT/component variant, fluid or block without an item form.
 
@@ -44,7 +53,7 @@ java -version
 javac -version
 .\gradlew.bat clean build
 ```
-The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.1.jar`.
+The first build downloads Gradle, NeoForge, Minecraft development artifacts and API dependencies. The resulting mod is `build/libs/quickbar-neoforge-1.21.1-1.0.2.jar`.
 On Linux/macOS use `./gradlew clean build`.
 
 The build targets NeoForge 21.1.268 and uses optional compile-only EMI 1.1.24+1.21.1 and JEI 19.76.1.484 API artifacts. Dependencies are not bundled into the Quickbar JAR. To build/test against a specific 21.1.x loader, adjust the NeoForge version in build.gradle.
@@ -59,7 +68,17 @@ The build targets NeoForge 21.1.268 and uses optional compile-only EMI 1.1.24+1.
 
 Numeric AE2-style queries such as `64k storage cell` and `256k` are treated as item searches automatically.
 
-## Build verification (release 1.0.1)
+## Build verification (release 1.0.2)
+* Revised screen, layout and history classes compiled against the Minecraft 1.21.1 / NeoForge 21.1.268 development JAR using Java 21; unchanged calculator, search, key binding and recipe integration classes were carried forward from the previous release.
+* 35 calculator checks, 35 layout checks and 44 history storage checks passed, including legacy JSON, persistent clearing, bounds, deduplication, independent stores, and failure handling.
+* The new history tabs and recipe tracking have not yet been smoke-tested in a running Minecraft client.
+
+### Additional in-game checks for 1.0.2
+1. Save four or more calculations, confirm that only three are visible, scroll both directions, and click a scrolled row to recall it.
+2. Open an EMI/JEI recipe and return to the world. Press N, verify its icon/name in Recipes, and click to reopen it. Repeat to check deduplication; cancel/no-match lookups should not add history.
+3. Clear one tab (two clicks), verify the other tab stays unchanged, and restart Minecraft to verify both lists persist correctly.
+
+## Previous build verification (release 1.0.1)
 * Updated screen and layout classes compiled against the Minecraft 1.21.1 / NeoForge 21.1.268 development JAR using Java 21. The remaining classes are identical to the compiled 1.0.0 release.
 * All 35 calculator checks and 16 new layout checks passed, including order and mouse row mapping.
 * The revised appearance has not yet been visually verified in a running game.
